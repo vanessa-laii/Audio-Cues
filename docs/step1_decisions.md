@@ -54,9 +54,13 @@ Dataset version `adc132ca3472a5b2088bfa8ec1d1cd6baeae1488`. The file matches the
 4. **Popular effects are often filed under `memes`.** Among unique short clips, 156 `memes` clips have more plays than the 50th `sfx` clip. Without the category rule, the top 50 would hold 32 `memes` and 12 `sfx` clips.
 5. **Audio is available in bulk.** `sleeping-ai/MemeEffect-382K-audio` holds the audio (about 118 GB). The plan lists audio as missing. We used the original links and did not need it.
 
-## Open question
+## Decided: `sfx` only
 
-Findings 3 and 4 weaken Step 2, which needs several versions of each effect. Suggested change, not yet made: keep the 50 `sfx` clips to choose *which* effects to study, then search all categories for more copies of only those effects.
+We use only clips from the `sfx` category and do not search other categories for more copies.
+
+- **Why:** it follows the plan, and needs no further labelling.
+- **Cost:** most effects have one recording, so Step 2 will miss videos that use a different copy. Report this as a limit.
+- **`dmca`:** the filter is applied, but the flag is false on every row, so it does not show that a sound is free of claims.
 
 ## If we do not get about 15
 
@@ -68,6 +72,8 @@ Set before seeing any data, so the list is not tuned to a number.
 We got 28, so all are kept.
 
 ## Names that need a second listen
+
+The labels stand as they are. Recheck one of these only if Step 2 picks it as one of the three effects.
 
 - **electric sound** covers three sounds that differ a lot, including a wrong-answer buzzer and a glitch.
 - **boing** covers two sounds that differ a lot.
