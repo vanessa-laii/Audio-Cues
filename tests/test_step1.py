@@ -202,8 +202,8 @@ def clips_and_labels():
 
 
 def test_finalize_merges_names_and_keeps_versions():
-    effects, table, kinds = finalize.build(*clips_and_labels())
-    assert table.to_dict("records") == [dict(effect="ding", versions=2, distinct_audio=1)]
+    effects, table, kinds = finalize.build(*clips_and_labels(), {"a": tone(), "b": tone() * 0.3}.get)
+    assert table.to_dict("records") == [dict(effect="ding", clips=2, recordings=1)]
     assert kinds == {"effect": 2, "music": 1}
 
 
@@ -212,7 +212,14 @@ def test_finalize_rejects_incomplete_labels(column, value):
     clips, labels = clips_and_labels()
     labels.loc[0, column] = value
     with pytest.raises(ValueError):
-        finalize.build(clips, labels)
+        finalize.build(clips, labels, lambda i: tone())
+
+
+def test_recordings_are_split_inside_one_name():
+    x = noise(seed=1)
+    quiet_late_copy = np.concatenate([np.zeros(4000, np.float32), x * 0.2])
+    assert finalize.number_recordings([x, noise(seed=2), quiet_late_copy]).tolist() == [1, 2, 1]
+    assert finalize.number_recordings([x]).tolist() == [1]
 
 
 def test_page_end_to_end(tmp_path):
