@@ -1,0 +1,7 @@
+# Third-party audio and metadata stay private (MemeEffect is CC BY-NC-ND, research only).
+data/
+.venv/
+__pycache__/
+.pytest_cache/
+labels*.csv
+listen*.html
