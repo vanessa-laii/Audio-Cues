@@ -42,7 +42,7 @@ All 7,337 TikTok clips had audio. In a random sample of 500:
 
 ## Next
 
-Search all 7,337 clips for the effects first, then check language only on the clips with a match. This avoids transcribing thousands of clips that will not be used.
+All 7,337 clips were searched first, then language was checked only on the clips with a match. The result is under "Search result" below.
 
 ## Known limits
 
@@ -52,7 +52,7 @@ Search all 7,337 clips for the effects first, then check language only on the cl
 
 # Detector
 
-Status: tested on 2026-12-30. The search of all 7,337 TikTok clips is running.
+Status: tested, and all 7,337 TikTok clips searched, on 2026-12-30.
 
 ```
 python -m step2.planted_test    # hidden-effect test
@@ -87,6 +87,27 @@ Each effect was added to random TikTok clips at a random moment, compressed at 6
 | As loud, 6% faster | 1% | 1% |
 
 Results for each effect are in `results/step2_detector_test.csv`.
+
+## Search result
+
+**eMotions TikTok clips do not contain these effects often enough for the pilot.** Only 59 of 7,337 clips match any of the 27 effects searched. The plan needs about 20 usable clips for each of three effects.
+
+| Effect | Clips matched | Expected false | In English | In English, with 5 s on each side |
+|---|---|---|---|---|
+| beep | 34 | 3 | 20 | 13 |
+| ding | 10 | 0.5 | 6 | 3 |
+| fart | 5 | 0.5 | 2 | 2 |
+| whip | 3 | 1.5 | 0 | 0 |
+| cash register | 2 | 0.5 | 2 | 2 |
+| cricket | 1 | 0.5 | 1 | 0 |
+
+Kiss, slap and "meow meow aggressive" matched 2 clips each, and click, quack, exaggerated crying and metal banging matched 1 each. None of those are in English. The other 14 effects matched nothing. Counts for every effect are in `results/step2_matches.csv`.
+
+- **No match has been confirmed by ear yet.** The English counts are a one-off check that applies the rule in `step2/english.py` to the 59 clips. Their transcripts were not checked for song lyrics.
+- **The cut-offs are not hiding many uses.** Just below them, decoys score as often as the effects do, so lowering them would mostly add false matches. With beeps left out, the final cut-offs still find 91% of hidden effects at equal loudness and 75% of quiet ones.
+- **Edited copies could be hiding.** The search misses copies whose speed was changed, and other recordings of the same kind of sound. It shows that these exact files are rare, not that such sounds are rare.
+- **Beep is a poor replacement.** Many of its matches look like censored swearing in the transcripts. A tone that covers a swear word follows from the words themselves, so its pattern would be circular.
+- **Popularity on the soundboard did not predict use here.** The 50 most-copied sounds were a guess at what creators use, and the guess was mostly wrong for these clips.
 
 ## Limits
 
