@@ -90,6 +90,16 @@ def trial(job):
             "score": float(near.max()) if len(near) else 0.0}
 
 
+def report(rows, cutoffs):
+    """Share found per recording and overall. Effects with no decoy have no fair
+    cut-off, so they are left out instead of counting as always found."""
+    rows = rows.merge(cutoffs.loc[cutoffs["decoys"] > 0, ["key", "cutoff"]], on="key")
+    rows["found"] = rows["score"] > rows["cutoff"]
+    order = [c[0] for c in CONDITIONS if c[0] in set(rows["condition"])]
+    table = rows.pivot_table(index=["effect", "recording"], columns="condition", values="found", aggfunc="mean")[order]
+    return table, rows.groupby("condition")["found"].mean()[order]
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--clips", type=int, default=1000)
@@ -124,14 +134,11 @@ def main():
                 for k in range(len(effects)) for c in CONDITIONS for _ in range(a.trials)]
         rows = pd.DataFrame(pool.map(trial, jobs, chunksize=10))
 
-    rows = rows.merge(cutoffs[["key", "cutoff"]], on="key")
-    rows["found"] = rows["score"] > rows["cutoff"]
     rows.to_csv(out / "planted.csv", index=False)
-    order = [c[0] for c in CONDITIONS]
-    table = rows.pivot_table(index=["effect", "recording"], columns="condition", values="found", aggfunc="mean")[order]
+    table, overall = report(rows, cutoffs)
     table.round(2).to_csv(Path(a.results) / "step2_detector_test.csv")
     print(table.round(2).to_string())
-    print(rows.groupby("condition")["found"].mean()[order].round(3).to_string())
+    print(overall.round(3).to_string())
 
 
 if __name__ == "__main__":

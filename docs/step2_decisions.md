@@ -49,3 +49,50 @@ Search all 7,337 clips for the effects first, then check language only on the cl
 - The recogniser can count sung lyrics as speech. A song's words are not what the creator is saying, so every chosen clip needs its transcript read.
 - The range we report covers sampling error only, not mistakes by the recogniser.
 - Several clips can come from one creator. The final sample should limit clips per creator.
+
+# Detector
+
+Status: tested on 2026-12-30. The search of all 7,337 TikTok clips is running.
+
+```
+python -m step2.planted_test    # hidden-effect test
+python -m step2.search          # about 2 hours, safe to rerun
+```
+
+## How it works
+
+Each effect file is slid along a clip and compared at every moment. The clip's background is evened out first, so speech and music hide less. Exact duplicate files are searched once, which leaves 47 files.
+
+## Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| 7 | Match waveforms directly. PANNs is not used yet. | The plan makes direct matching the main method and PANNs a backup. |
+| 8 | Set each effect's cut-off with decoys: the effect played backwards, and pitched up 12%. | Neither should occur in real clips, so they show how high a false match can score. |
+| 9 | A decoy that still matches its own effect is dropped. | A plain tone sounds the same backwards. |
+| 10 | In the search, a decoy score counts only in clips where it beats the effect. | Otherwise a real use could raise its own cut-off. |
+| 11 | "Notification sound" is not searched. | It lasts 0.1 s and no decoy works for it, so there is no fair cut-off. |
+
+## Hidden-effect test
+
+Each effect was added to random TikTok clips at a random moment, compressed at 64 kbps, and counted as found if it scored above the cut-off at the right time. There were 460 tries per row. Cut-offs came from 1,000 other clips.
+
+| Hidden effect | Found | Found, without beeps |
+|---|---|---|
+| Quiet (10 dB below the clip) | 77% | 84% |
+| As loud as the clip | 90% | 95% |
+| Loud (10 dB above) | 97% | 99.8% |
+| As loud, cut to 60% of its length | 83% | 90% |
+| As loud, 2% faster | 2% | 2% |
+| As loud, 6% faster | 1% | 1% |
+
+Results for each effect are in `results/step2_detector_test.csv`.
+
+## Limits
+
+- **Sped-up or slowed-down copies are missed.** So are different recordings of the same kind of sound.
+- **Beeps are unreliable.** Any plain tone looks alike, so beep should not be one of the three effects.
+- **Boing, boom, fart, knocking and pop are weaker.** At least one recording of each was found 60 to 70% of the time at equal loudness.
+- **Each effect had only 10 tries per file and condition,** so results for a single effect are rough.
+- **The test hides our own files.** Real copies may be edited in ways we did not try, so real recall is probably lower.
+- **Knocks, slaps and gunshots can happen in the scene itself.** Every chosen clip still needs a listen.

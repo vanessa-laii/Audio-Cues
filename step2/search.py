@@ -27,17 +27,15 @@ import pandas as pd
 from step2 import detector, planted_test
 from step2.english import decode
 
-KEEP = 0.7  # save matches down to 70% of the test cut-off, as the final one may be lower
 SAME_USE = 0.5  # seconds; matches closer than this, or than the effect lasts, are one use
-MAX_PEAKS = 20  # per file and clip
-_forward = _floors = None
+MAX_PEAKS = 8  # best moments saved per file and clip; the cut-off is applied at the end
+_forward = None
 
 
-def start(floors):
-    global _forward, _floors
+def start():
+    global _forward
     planted_test.start()
     _forward = detector.Matcher([e["sound"] for e in planted_test._effects])
-    _floors = floors
 
 
 def search(job):
@@ -46,9 +44,8 @@ def search(job):
     found, best = [], {}
     for e, scores in zip(planted_test._effects, _forward.scores(x)):
         best[e["key"]] = float(scores.max(initial=0))
-        if e["key"] in _floors:
-            for at, score in detector.peaks(scores, KEEP * _floors[e["key"]], limit=MAX_PEAKS):
-                found.append([e["key"], round(at / detector.SR, 3), round(score, 4)])
+        for at, score in detector.peaks(scores, 0, limit=MAX_PEAKS):
+            found.append([e["key"], round(at / detector.SR, 3), round(score, 4)])
     row = {"clip": Path(path).stem, "found": found, "best": best,
            "decoy": dict(zip(best, planted_test.best_decoy(path)))}
     part = Path(out).with_suffix(".part")
@@ -89,23 +86,18 @@ def main():
     effects = [{"key": e["key"], "effect": e["effect"], "recording": e["recording"],
                 "seconds_long": len(e["sound"]) / detector.SR, "decoys": len(detector.decoys(e["sound"]))}
                for e in detector.load_effects()]
-    test = pd.read_csv(out / "cutoffs.csv", dtype={"key": str}).set_index("key")["cutoff"].to_dict()
-    floors = {e["key"]: test[e["key"]] for e in effects if e["decoys"]}
-    version = hashlib.sha1(Path(detector.__file__).read_bytes() + json.dumps([effects, floors, KEEP]).encode())
+    version = hashlib.sha1(Path(detector.__file__).read_bytes() + json.dumps([effects, MAX_PEAKS]).encode())
     done = out / f"search-{version.hexdigest()[:10]}"
     done.mkdir(parents=True, exist_ok=True)
     files = sorted(Path(a.audio).glob("*.flac"))
     jobs = [(str(f), str(done / f"{f.stem}.json")) for f in files if not (done / f"{f.stem}.json").exists()]
-    with mp.get_context("spawn").Pool(4, start, (floors,)) as pool:
+    with mp.get_context("spawn").Pool(4, start) as pool:
         for i, _ in enumerate(pool.imap_unordered(search, jobs, chunksize=4), 1):
             if i % 200 == 0:
                 print(i, "of", len(jobs), flush=True)
 
     rows = [json.loads((done / f"{f.stem}.json").read_text()) for f in files]
     matches, cutoffs = collect(rows, effects)
-    low = [k for k, c in zip(cutoffs["key"], cutoffs["cutoff"]) if c < KEEP * floors[k]]
-    if low:
-        raise SystemExit(f"Final cut-off fell below what was saved for {low}. Lower KEEP and rerun.")
     matches.to_csv(out / "matches.csv", index=False)
     cutoffs.to_csv(out / "final_cutoffs.csv", index=False)
     table = (matches.groupby("effect").agg(clips=("clip", "nunique"), uses=("clip", "size"))

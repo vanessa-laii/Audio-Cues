@@ -1,5 +1,6 @@
 """Synthetic audio only."""
 import numpy as np
+import pandas as pd
 import pytest
 
 from step2 import detector, planted_test, search
@@ -108,3 +109,11 @@ def test_collect_uses_competing_decoys_and_merges_copies():
 
 def test_peaks_limit():
     assert len(detector.peaks(np.ones(200000), 0.5, limit=3)) == 3
+
+
+def test_effect_without_a_decoy_is_not_reported_as_found():
+    rows = pd.DataFrame([dict(key="a", effect="ding", recording=1, condition="equal", score=0.5),
+                         dict(key="a", effect="ding", recording=1, condition="equal", score=0.1),
+                         dict(key="b", effect="blip", recording=1, condition="equal", score=0.5)])
+    table, overall = planted_test.report(rows, pd.DataFrame(dict(key=["a", "b"], decoys=[2, 0], cutoff=[0.3, 0.0])))
+    assert overall["equal"] == 0.5 and [i[0] for i in table.index] == ["ding"]
