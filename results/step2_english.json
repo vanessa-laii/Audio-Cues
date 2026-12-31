@@ -1,0 +1,40 @@
+{
+  "population": 7337,
+  "sample": 500,
+  "seed": 20261230,
+  "rule": {
+    "language": "en",
+    "min_probability": 0.8,
+    "min_words": 10
+  },
+  "english": 116,
+  "share": 0.232,
+  "share_95": [
+    0.1971,
+    0.271
+  ],
+  "estimated_english_clips": 1702,
+  "estimated_95": [
+    1446,
+    1988
+  ],
+  "english_at_other_cutoffs": {
+    "0.5": 138,
+    "0.9": 103,
+    "0.95": 89
+  },
+  "top_languages": {
+    "en": 262,
+    "none": 169,
+    "es": 19,
+    "ko": 11,
+    "ar": 4,
+    "pt": 4,
+    "hi": 3,
+    "zh": 3,
+    "jw": 3,
+    "ms": 2
+  },
+  "tiktok_clips": 7337,
+  "model": "faster-whisper-small"
+}

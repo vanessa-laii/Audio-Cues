@@ -2,7 +2,7 @@
 
 Goal: from MemeEffect-382K, make a list of about 15 named sound effects, keeping every version of each.
 
-Status: 50 clips selected on 2026-12-29. **Waiting for a person to listen and label them.** There is no effect list until then.
+Status: 50 clips selected on 2026-12-29 and labelled by one listener. Result: 28 named effects from 48 clips, in `results/step1_effects.csv`. A few names still need a second listen (see below).
 
 ## How to run
 
@@ -25,7 +25,8 @@ python -m step1.finalize data/step1/labels.csv                     # named effec
 | 6 | Temporary failures and refusals (401, 403) are "unresolved", not dead. No clip list is written while any remain. Retry on another day, then accept them with `--accept-unresolved` and report the number. | Skipping one swaps in a less popular clip. |
 | 7 | The same link listed twice is one clip. The same sound at two links stays as two versions. | The plan keeps every version. |
 | 8 | The computer suggests groups. A person listens and decides. | Titles are unreliable, and the similarity score is only a hint. |
-| 9 | Two clips share a name only if they are the same recording, even if trimmed, pitched or lower quality. | Step 2 searches for specific recordings, and pooling different booms could blur the patterns. |
+| 9 | **Changed after labelling.** The page asked for one name per recording. The listener's names group by type of sound instead, so we kept the names and numbered the separate recordings inside each one. | This matches the plan's example, "deep boom", and gives Step 2 more versions. The risk is that pooling different recordings blurs a pattern, so Step 3 should check whether recordings of one effect behave alike. |
+| 9a | Two clips under one name count as the same recording if their waveforms align at 0.8 or higher. | Set after seeing the data. Clips with different names never scored above 0.35. Exact copies scored 0.999 or higher, and three gunshots that look like edits of one source scored 0.82 to 0.83. |
 | 10 | Laughs and screams without words are effects. Short stings such as a rimshot are effects. Any clear words make a clip speech. | The plan's definition leaves these open. |
 | 11 | "Unsure" clips are left out of the final list. | A doubtful template would cause false matches in Step 2. |
 | 12 | Titles are hidden until opened on the listening page. | They could sway the listener. |
@@ -49,13 +50,17 @@ Dataset version `adc132ca3472a5b2088bfa8ec1d1cd6baeae1488`. The file matches the
 
 1. **The dataset is smaller than its name.** 130,205 rows are exact repeats, leaving 252,591 unique clips. Cite that number.
 2. **The `dmca` filter removes nothing.** The flag is false on every row, so it is no evidence that a sound is free of claims.
-3. **Few repeated versions in the 50.** The similarity hint puts them in 43 groups, and only two files are exact copies. Expect well over 15 effects, most with one version. This is an estimate until someone listens.
+3. **Few versions per effect.** The 28 effects hold 48 clips and about 42 separate recordings. Only 9 effects have more than one recording.
 4. **Popular effects are often filed under `memes`.** Among unique short clips, 156 `memes` clips have more plays than the 50th `sfx` clip. Without the category rule, the top 50 would hold 32 `memes` and 12 `sfx` clips.
 5. **Audio is available in bulk.** `sleeping-ai/MemeEffect-382K-audio` holds the audio (about 118 GB). The plan lists audio as missing. We used the original links and did not need it.
 
-## Open question
+## Decided: `sfx` only
 
-Findings 3 and 4 weaken Step 2, which needs several versions of each effect. Suggested change, not yet made: keep the 50 `sfx` clips to choose *which* effects to study, then search all categories for more copies of only those effects.
+We use only clips from the `sfx` category and do not search other categories for more copies.
+
+- **Why:** it follows the plan, and needs no further labelling.
+- **Cost:** most effects have one recording, so Step 2 will miss videos that use a different copy. Report this as a limit.
+- **`dmca`:** the filter is applied, but the flag is false on every row, so it does not show that a sound is free of claims.
 
 ## If we do not get about 15
 
@@ -63,6 +68,18 @@ Set before seeing any data, so the list is not tuned to a number.
 
 - Fewer than 10 effects: rerun with `--target 100` and label the new clips. Saved answers are kept.
 - More than 20: keep them all. Never merge different sounds to reach 15.
+
+We got 28, so all are kept.
+
+## Names that need a second listen
+
+The labels stand as they are. Recheck one of these only if Step 2 picks it as one of the three effects.
+
+- **electric sound** covers three sounds that differ a lot, including a wrong-answer buzzer and a glitch.
+- **boing** covers two sounds that differ a lot.
+- **screaming** includes a clip whose title contains words. If words are audible, the rules make it speech.
+- One clip is marked music with the note "not a [music]". It is left out for now, like music.
+- **beep** recordings are uncertain: plain tones of the same pitch align even when made separately.
 
 ## Assumptions and limits
 
@@ -75,7 +92,7 @@ Set before seeing any data, so the list is not tuned to a number.
 
 ## For Step 2
 
-Effects with more versions get more chances to match, which could favor them when choosing the top three. Remove exact copies using `pcm_sha1`, and measure false matches for each effect.
+Effects with more versions get more chances to match, which could favor them when choosing the top three. Search once per recording, and measure false matches for each effect.
 
 ## Review before running
 

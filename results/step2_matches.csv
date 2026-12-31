@@ -1,0 +1,28 @@
+effect,clips,uses,expected_false_clips
+beep,34,54,3.0
+ding,10,13,0.5
+fart,5,5,0.5
+whip,3,3,1.5
+meow meow aggressive,2,3,0.5
+kiss,2,2,0.5
+slap,2,2,1.5
+cash register,2,2,0.5
+metal banging,1,1,0.5
+click,1,1,0.5
+quack,1,1,0.5
+exaggerated crying,1,1,0.5
+cricket,1,1,0.5
+yay,0,0,0.5
+boing,0,0,1.0
+screaming,0,0,1.0
+boom,0,0,0.5
+funny laughter,0,0,0.5
+electric sound,0,0,1.5
+knocking,0,0,1.5
+ripple notification,0,0,1.0
+cracking,0,0,1.0
+gunshot,0,0,2.5
+correct,0,0,0.5
+train,0,0,0.5
+loud noises,0,0,0.5
+pop,0,0,0.5

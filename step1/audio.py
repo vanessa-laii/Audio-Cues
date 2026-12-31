@@ -4,7 +4,7 @@ import time
 
 import numpy as np
 import requests
-from scipy.signal import stft
+from scipy.signal import correlate, stft
 
 SR = 16000
 MAX_BYTES = 10_000_000
@@ -116,3 +116,13 @@ def similarity(a, b, max_shift=50):
         if d > 0:
             best = max(best, float((pa * pb).sum() / d))
     return best
+
+
+def waveform_match(a, b):
+    """Best alignment of two trimmed waveforms, 0 to 1. True copies score near 1.
+
+    Stricter than similarity(). Misses copies whose speed or pitch was changed,
+    and two plain tones of the same pitch match even if made separately.
+    """
+    a, b = trim(a), trim(b)
+    return float(np.abs(correlate(a, b, method="fft")).max() / (np.linalg.norm(a) * np.linalg.norm(b)))
